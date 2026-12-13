@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* Base canvas — dark gradient with ambient colour blobs so backdrop-filter has something to blur */
+body {
+  width:340px;
+  color:#e8e8f0;
+  font-family:'Segoe UI','SF Pro Text',-apple-system,sans-serif;
+  overflow:hidden;
+  position:relative;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(124,106,247,0.45) 0%, transparent 45%),
+    radial-gradient(circle at 100% 30%, rgba(91,77,224,0.30) 0%, transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(180,120,255,0.22) 0%, transparent 55%),
+    linear-gradient(160deg, #0d0d14 0%, #16131f 100%);
+}
+
+/* Subtle film-grain / noise overlay — keeps the glass from looking too plasticky */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
+  background-size: 3px 3px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* All real content sits above the noise */
+body > * { position:relative; z-index:1; }
+
+/* HEADER */
+.header {
+  background:linear-gradient(135deg, rgba(124,106,247,0.85), rgba(91,77,224,0.85));
+  padding:18px 16px 0;
+  text-align:center;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.logo {
+  font-size:20px; font-weight:700; color:white;
+  letter-spacing:-0.5px; cursor:pointer; user-select:none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.sub { font-size:11px; color:rgba(255,255,255,0.65); margin-top:3px; margin-bottom:14px; }
+
+/* TABS */
+.tabs { display:flex; gap:4px; padding:0 4px; }
+.tab {
+  flex:1; padding:8px 0; border:none;
+  background:rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.65);
+  font-size:12px; font-weight:600; cursor:pointer;
+  border-radius:8px 8px 0 0;
+  border:1px solid rgba(255,255,255,0.06);
+  border-bottom:none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:all 0.2s ease;
+}
+.tab:hover { background:rgba(255,255,255,0.14); color:#fff; }
+.tab.active {
+  background:rgba(15,15,19,0.65);
+  color:#9d8cff;
+  border-color: rgba(124,106,247,0.3);
+}
+
+/* PANELS */
+.panel { display:none; padding:20px 16px; }
+.panel.active { display:block; }
+
+/* LABELS */
+.api-label {
+  font-size:10px; text-transform:uppercase; letter-spacing:1.2px;
+  color:rgba(232,232,240,0.45); margin-bottom:6px; font-weight:600;
+}
+
+/* INPUTS — frosted glass */
+.input-wrap { position:relative; margin-bottom:12px; }
+input[type=password], input[type=text] {
+  width:100%;
+  background: rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  color:#e8e8f0;
+  padding:10px 36px 10px 12px;
+  font-size:13px; outline:none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s, background 0.2s;
+}
+input:focus {
+  border-color:rgba(124,106,247,0.6);
+  background: rgba(124,106,247,0.06);
+  box-shadow: 0 0 0 3px rgba(124,106,247,0.12);
+}
+.toggle {
+  position:absolute; right:10px; top:11px;
+  background:none; border:none; color:rgba(255,255,255,0.5);
+  cursor:pointer; font-size:14px; padding:0;
+}
+.toggle:hover { color:#9d8cff; }
+
+select {
+  width:100%;
+  background: rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  color:#e8e8f0;
+  padding:10px 12px;
+  font-size:12px; outline:none;
+  margin-bottom:12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor:pointer;
+}
+select option { background:#1a1a24; color:#e8e8f0; }
+
+/* PRIMARY BUTTON */
+button#save, button#savesettings {
+  width:100%;
+  background:linear-gradient(135deg, #7c6af7, #5b4de0);
+  color:white; border:none; border-radius:10px;
+  padding:11px; font-size:13px; font-weight:600;
+  cursor:pointer;
+  box-shadow: 0 4px 16px rgba(124,106,247,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+button#save:hover, button#savesettings:hover {
+  box-shadow: 0 6px 22px rgba(124,106,247,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+  transform: translateY(-1px);
+}
+button#save:active, button#savesettings:active { transform: translateY(0); }
+
+/* PRO (mockup — no backend yet, the buttons only show "coming soon") */
+.pro-title { font-size:15px; font-weight:700; color:#fff; }
+.pro-sub { font-size:11px; color:rgba(232,232,240,0.6); margin:2px 0 12px; }
+.pro-perks { list-style:none; font-size:12px; color:#d8d8e0; margin-bottom:14px; }
+.pro-perks li { padding:3px 0; }
+.pro-perks li::before { content:'✓'; color:#5dd49b; margin-right:8px; }
+.pro-plan {
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px; padding:12px; margin-bottom:8px; color:#e8e8f0; cursor:pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.pro-plan:hover { border-color:rgba(157,140,255,0.5); }
+.pro-plan.selected { border-color:#9d8cff; background:rgba(124,106,247,0.14); }
+.pro-plan-name { flex:1; font-size:13px; font-weight:600; }
+.pro-plan-note { display:block; font-size:10px; font-weight:400; color:rgba(232,232,240,0.5); margin-top:2px; }
+.pro-price { font-size:15px; font-weight:700; text-align:right; }
+.pro-price s { display:block; font-size:10px; font-weight:400; color:rgba(232,232,240,0.4); }
+.pro-badge { font-size:9px; font-weight:700; color:#1b1430; background:#ffcf5c; border-radius:6px; padding:2px 6px; margin-left:6px; vertical-align:middle; }
+.pro-billing { display:flex; gap:4px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:3px; margin-bottom:10px; }
+.pro-bill { flex:1; border:none; background:none; color:rgba(232,232,240,0.6); font-size:12px; font-weight:600; padding:7px 0; border-radius:8px; cursor:pointer; }
+.pro-bill.active { background:rgba(124,106,247,0.35); color:#fff; }
+.pro-plan:disabled { opacity:0.45; cursor:not-allowed; }
+.pro-row { display:flex; gap:8px; }
+button.pro-btn {
+  flex:1; width:100%; margin-top:4px;
+  background:linear-gradient(135deg, #7c6af7, #5b4de0);
+  color:white; border:none; border-radius:10px;
+  padding:11px; font-size:13px; font-weight:600; cursor:pointer;
+  box-shadow: 0 4px 16px rgba(124,106,247,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+button.pro-btn.secondary { background:rgba(255,255,255,0.06); box-shadow:none; border:1px solid rgba(255,255,255,0.12); }
+button.pro-btn:disabled { opacity:0.6; cursor:wait; }
+.pro-usage { font-size:11px; color:rgba(232,232,240,0.65); margin:2px 0 8px; line-height:1.6; }
+.pro-fine { font-size:10px; color:rgba(232,232,240,0.4); text-align:center; margin-top:8px; line-height:1.5; }
+
+.status { font-size:11px; color:#5dd49b; margin-top:8px; text-align:center; min-height:16px; }
+
+/* FEATURE LIST */
+.feature-list { list-style:none; }
+.feature-list li {
+  font-size:12px; padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.feature-list li:last-child { border-bottom:none; }
+.feat-name { color:#d8d8e0; flex:1; }
+.feat-models { font-size:10px; color:rgba(232,232,240,0.45); text-align:right; max-width:160px; }
+
+.plan-note { font-size:11px; color:rgba(232,232,240,0.5); line-height:1.6; margin-top:12px; }
+.plan-note a { color:#9d8cff; text-decoration:none; }
+.plan-note a:hover { text-decoration:underline; }
+
+/* FOOTER & SUPPORT */
+.footer { padding:10px 16px; text-align:center; }
+.footer a {
+  font-size:10px; color:rgba(232,232,240,0.35);
+  text-decoration:none; margin:0 6px;
+  transition: color 0.2s;
+}
+.footer a:hover { color:#9d8cff; }
+
+/* SETTINGS PANEL */
+.setting-row { margin-bottom:16px; }
+.setting-row label { font-size:11px; color:rgba(232,232,240,0.6); display:block; margin-bottom:6px; }
+.keybind-input {
+  width:100%;
+  background: rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  color:#e8e8f0;
+  padding:10px 12px;
+  font-size:13px; outline:none; cursor:pointer;
+  text-align:center; box-sizing:border-box;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.keybind-input:focus { border-color:rgba(124,106,247,0.6); color:#9d8cff; }
+.keybind-hint { font-size:10px; color:rgba(232,232,240,0.35); margin-top:4px; }
+.settings-status { font-size:11px; color:#5dd49b; margin-top:8px; text-align:center; min-height:16px; }
+
+/* TOGGLE SWITCH — settings rows */
+.switch-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.switch-row > div { flex:1; }
+.pp-switch {
+  position:relative; width:40px; height:22px; border-radius:22px;
+  border:none; cursor:pointer; padding:0; flex-shrink:0; margin-top:2px;
+  background:rgba(255,255,255,0.12); transition:background 0.2s;
+}
+.pp-switch.on { background:#7c6af7; box-shadow:0 0 12px rgba(124,106,247,0.4); }
+.pp-knob {
+  position:absolute; top:2px; left:2px; width:18px; height:18px;
+  border-radius:50%; background:#fff; transition:transform 0.2s;
+  box-shadow:0 1px 3px rgba(0,0,0,0.3);
+}
+.pp-switch.on .pp-knob { transform:translateX(18px); }
+
+/* AD SLOT — Adsterra 300x250 banner loaded via iframe from sparxsolver.teodorocosta.com */
+.ad-slot {
+  margin: 20px auto 0;
+  width: 320px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.ad-label {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: rgba(232,232,240,0.35);
+  margin-bottom: 6px;
+}
+.ad-slot iframe {
+  display: block; border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.03);
+}
+
+/* SLIDER — with recommended-value tick */
+.slider-wrap { position: relative; padding: 8px 0; }
+.slider-wrap input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 2px; outline: none;
+  accent-color: #9d8cff;
+  position: relative; z-index: 1;
+}
+.slider-wrap input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #9d8cff; cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(157,140,255,0.18);
+}
+.slider-wrap input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px; border: none; border-radius: 50%;
+  background: #9d8cff; cursor: pointer;
+}
+.slider-tick {
+  position: absolute; top: 4px; bottom: 4px;
+  width: 2px; background: rgba(255,255,255,0.9);
+  transform: translateX(-1px); pointer-events: none;
+  border-radius: 1px; z-index: 0;
+}
+
+/* DEV PANEL */
+#dev-password-wrap { margin-bottom:16px; }
+#dev-password-wrap input { padding-right:12px; }
+.dev-info-row {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  padding:10px 12px; margin-bottom:8px;
+  font-size:12px;
+  display:flex; justify-content:space-between; align-items:center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dev-info-label { color:rgba(232,232,240,0.5); }
+.dev-info-value { color:#9d8cff; font-weight:600; }
+.dev-error { font-size:11px; color:#ff7799; margin-top:6px; text-align:center; min-height:16px; }
+
+/* HELP PANEL */
+.guide-btn {
+  width:100%; margin-bottom:14px; padding:10px; border-radius:10px;
+  border:1px solid rgba(157,140,255,0.4);
+  background:linear-gradient(135deg, rgba(124,106,247,0.35), rgba(91,77,224,0.25));
+  color:#fff; font-size:12px; font-weight:700; cursor:pointer;
+  transition:filter 0.15s ease;
+}
+.guide-btn:hover { filter:brightness(1.15); }
+.help-link { font-size:11px; color:#9d8cff; cursor:pointer; text-align:center; display:block; margin-top:10px; }
+.help-link:hover { text-decoration:underline; }
+.help-panel { display:none; margin-top:12px; }
+.help-panel.visible { display:block; }
+.help-section {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+  padding:12px; margin-bottom:10px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.help-section h3 { font-size:12px; color:#9d8cff; margin-bottom:6px; font-weight:600; }
+.help-section p, .help-section ol { font-size:11px; color:rgba(232,232,240,0.7); line-height:1.6; }
+.help-section ol { padding-left:16px; }
+.help-section li { margin-bottom:4px; }
+.help-section a { color:#9d8cff; text-decoration:none; }
+.help-section a:hover { text-decoration:underline; }
+.help-section .free-tag { color:#5dd49b; font-weight:600; font-size:10px; }
+.help-section .paid-tag { color:#ffb070; font-weight:600; font-size:10px; }
+.help-back { font-size:11px; color:#9d8cff; cursor:pointer; text-align:center; display:block; margin-top:8px; }
+.help-back:hover { text-decoration:underline; }
+
+/* DISCLAIMER */
+.disclaimer-box {
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-size: 10px; line-height: 1.5;
+  color: rgba(232,232,240,0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.disclaimer-box b { color: rgba(232,232,240,0.65); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo" id="logo-click">Solver for Sparx</div>
+  <div class="sub">AI-powered homework helper</div>
+  <div class="tabs" id="tab-bar">
+    <button class="tab active" data-tab="features">Features</button>
+    <button class="tab" data-tab="api">API Key</button>
+    <button class="tab" data-tab="pro">Pro</button>
+    <button class="tab" data-tab="settings">⚙</button>
+  </div>
+</div>
+
+<div class="panel active" id="tab-features">
+  <button class="guide-btn" data-guide="how">▶&nbsp; How it works (30s) &amp; setup</button>
+  <ul class="feature-list">
+    <li><span class="feat-name">Text questions</span><span class="feat-models">All models</span></li>
+    <li><span class="feat-name">Image questions</span><span class="feat-models">Gemini, Claude, OpenRouter</span></li>
+    <li><span class="feat-name">Auto-fill answers</span><span class="feat-models">All models</span></li>
+    <li><span class="feat-name">Auto-submit</span><span class="feat-models">All models</span></li>
+    <li><span class="feat-name">Bookwork tracking</span><span class="feat-models">All models</span></li>
+    <li><span class="feat-name">Equation builder</span><span class="feat-models">All models</span></li>
+    <li><span class="feat-name">Multiple choice</span><span class="feat-models">All models</span></li>
+  </ul>
+  <div class="plan-note">Free keys: <a href="https://console.groq.com" target="_blank">Groq</a> · <a href="https://aistudio.google.com/apikey" target="_blank">Gemini</a> · <a href="https://openrouter.ai/keys" target="_blank">OpenRouter</a><br>Paid keys: <a href="https://platform.claude.com" target="_blank">Anthropic</a> (Sonnet / Haiku)</div>
+</div>
+
+<div class="panel" id="tab-pro">
+  <div class="pro-title">Solver for Sparx Pro</div>
+  <div class="pro-sub">No API key or account needed — pick a plan, pay and solve.</div>
+
+  <!-- Plan picker: shown before sign-in too, so people can see the prices -->
+  <div id="pro-pick">
+    <div class="pro-billing" role="tablist">
+      <button class="pro-bill active" data-billing="monthly">Monthly</button>
+      <button class="pro-bill" data-billing="yearly">Yearly</button>
+    </div>
+    <button class="pro-plan selected" data-plan="base">
+      <span class="pro-plan-name">Maths<span class="pro-plan-note">Sparx Maths: text, picture and multiple-choice questions · no graph questions</span></span>
+      <span class="pro-price" id="price-base">£2.99</span>
+    </button>
+    <button class="pro-plan" data-plan="reader">
+      <span class="pro-plan-name">Reader<span class="pro-plan-note">Sparx Reader only: answers the questions about what you've read</span></span>
+      <span class="pro-price" id="price-reader">£2.99</span>
+    </button>
+    <button class="pro-plan" data-plan="science">
+      <span class="pro-plan-name">Science<span class="pro-plan-note">Sparx Science only: boxes, options, dropdowns, card gaps, sorting and matching</span></span>
+      <span class="pro-price" id="price-science">£2.99</span>
+    </button>
+    <button class="pro-plan" data-plan="plus">
+      <span class="pro-plan-name">Maths Plus<span class="pro-plan-note">Everything in Maths + graph questions, read by a stronger AI (25 a week)</span></span>
+      <span class="pro-price" id="price-plus">£4.99</span>
+    </button>
+    <button class="pro-plan" data-plan="all">
+      <span class="pro-plan-name">Everything<span class="pro-badge" id="bundle-save" style="display:none"></span><span class="pro-plan-note">Maths Plus, Reader and Science in one plan, graphs included (25 a week)</span></span>
+      <span class="pro-price" id="price-all">£7.99</span>
+    </button>
+    <div class="pro-fine" style="margin:0 0 10px">Up to 250 questions a week for each subject in your plan.</div>
+  </div>
+
+  <div id="pro-signed-out">
+    <button class="pro-btn" id="pro-quick-buy">Subscribe</button>
+    <span class="help-link" id="pro-show-login">Already subscribed? Sign in</span>
+    <div id="pro-login" style="display:none">
+      <input type="text" id="pro-email" placeholder="Email" autocomplete="email" style="margin-bottom:8px" />
+      <input type="password" id="pro-password" placeholder="Password (8+ characters)" autocomplete="current-password" style="margin-bottom:10px" />
+      <button class="pro-btn" id="pro-signin">Sign in</button>
+    </div>
+  </div>
+
+  <div id="pro-signed-in" style="display:none">
+    <div id="pro-current" style="display:none">
+      <div class="pro-plan selected" style="cursor:default">
+        <span class="pro-plan-name" id="pro-current-name">Maths Plus<span class="pro-plan-note" id="pro-current-note"></span></span>
+      </div>
+      <div class="pro-usage" id="pro-usage"></div>
+      <button class="pro-btn" id="pro-use">Use Pro in the solver</button>
+      <span class="help-link" id="pro-upgrade" style="display:none">Upgrade plan · only pay the difference</span>
+      <span class="help-link" id="pro-cancel">Cancel subscription</span>
+    </div>
+    <button class="pro-btn" id="pro-subscribe" style="display:none">Subscribe</button>
+    <div class="pro-fine" id="pro-account"></div>
+    <div id="pro-claim" style="display:none">
+      <div class="pro-usage"><b>Thanks for subscribing!</b> Your plan is saved in this browser only. Create an account, or log in to yours, so you can't lose it.</div>
+      <input type="text" id="pro-claim-email" placeholder="Email" autocomplete="email" style="margin-bottom:8px" />
+      <input type="password" id="pro-claim-password" placeholder="Password (8+ characters)" autocomplete="new-password" style="margin-bottom:10px" />
+      <div class="pro-row">
+        <button class="pro-btn" id="pro-claim-create">Create account</button>
+        <button class="pro-btn secondary" id="pro-claim-login">Log in</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pro-fine" id="pro-trial-note" style="display:none;color:rgba(232,232,240,0.6)"></div>
+  <div class="status" id="pro-status"></div>
+  <div class="pro-fine">Payments are handled securely by Stripe. Cancel anytime.</div>
+  <span class="help-link" data-guide="setup">Open plans &amp; account in a full page ↗</span>
+</div>
+
+<div class="panel" id="tab-api">
+  <div class="api-label">API Key</div>
+  <div class="input-wrap">
+    <input type="password" id="apiKey" placeholder="gsk_ / sk-ant- / AIza / sk-or-..." />
+    <button class="toggle" id="toggleKey">👁</button>
+  </div>
+  <div class="api-label">Model</div>
+  <select id="model">
+    <option value="sparx-pro">Solver for Sparx Pro (no key needed)</option>
+    <option value="groq">Groq GPT-OSS 120B (free, fast)</option>
+    <option value="openrouter">OpenRouter Nemotron Super VL (free, 120B, images)</option>
+    <option value="openrouter-gemma31">OpenRouter Gemma 4 31B (free, images)</option>
+    <option value="openrouter-fast">OpenRouter Muse Ember 1.1 (free, fast, images)</option>
+    <option value="anthropic">Claude Sonnet 5 (paid)</option>
+    <option value="claude-haiku">Claude Haiku 5.5 (paid, cheaper)</option>
+    <option value="gemini-3.8-flash">Gemini 3.8 Flash (free, newest)</option>
+    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (free, fastest)</option>
+    <option value="gemini-3.1-pro-preview">Gemini 3.1 Pro Preview (paid, best quality)</option>
+  </select>
+  <button id="save">Save and Activate</button>
+  <div class="status" id="status"></div>
+  <span class="help-link" id="help-toggle">How do I get an API key?</span>
+  <span class="help-link" data-guide="setup">Step-by-step guide with video ↗</span>
+  <div class="help-panel" id="help-panel">
+    <div class="help-section">
+      <h3>Groq <span class="free-tag">FREE</span></h3>
+      <ol>
+        <li>Go to <a href="https://console.groq.com" target="_blank">console.groq.com</a></li>
+        <li>Sign up with Google or email</li>
+        <li>Go to <b>API Keys</b> in the sidebar</li>
+        <li>Click <b>Create API Key</b>, copy it</li>
+        <li>Paste it here and select <b>Groq GPT-OSS</b></li>
+      </ol>
+      <p>Fast and free. Text questions only (no images).</p>
+    </div>
+    <div class="help-section">
+      <h3>OpenRouter <span class="free-tag">FREE</span></h3>
+      <ol>
+        <li>Go to <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a></li>
+        <li>Sign up with Google or email</li>
+        <li>Click <b>Create Key</b>, copy it</li>
+        <li>Paste it here and select an <b>OpenRouter</b> model</li>
+      </ol>
+      <p>All three are free. No credits needed. Muse Ember is the fast one. They read pictures, and if one is busy another is tried.</p>
+      <p>For the best free image answers, use a free Google Gemini key from aistudio.google.com.</p>
+      <p>If a free model says "no endpoints", open OpenRouter Settings → Privacy and allow free endpoints.</p>
+    </div>
+    <div class="help-section">
+      <h3>Gemini <span class="free-tag">FREE</span></h3>
+      <ol>
+        <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a></li>
+        <li>Sign in with Google</li>
+        <li>Click <b>Create API Key</b>, copy it</li>
+        <li>Paste it here and select a <b>Gemini</b> model</li>
+      </ol>
+      <p>Free with generous limits. Supports images. (3.1 Pro needs billing turned on.)</p>
+    </div>
+    <div class="help-section">
+      <h3>Anthropic (Claude) <span class="paid-tag">PAID</span></h3>
+      <ol>
+        <li>Go to <a href="https://platform.claude.com" target="_blank">platform.claude.com</a></li>
+        <li>Sign up and add billing (pay-as-you-go)</li>
+        <li>Go to <b>API Keys</b></li>
+        <li>Click <b>Create Key</b>, copy it</li>
+        <li>Paste it here and select <b>Sonnet</b> or <b>Haiku</b></li>
+      </ol>
+      <p>Most accurate. Haiku is cheaper, Sonnet is smarter. Both support images.</p>
+    </div>
+    <span class="help-back" id="help-back">Back</span>
+  </div>
+</div>
+
+
+<div class="panel" id="tab-settings">
+  <div class="setting-row">
+    <label>Loading text</label>
+    <input type="text" id="loading-text" placeholder="Thinking..." style="padding-right:12px;" />
+    <div class="keybind-hint">Shown while the AI is solving</div>
+  </div>
+  <div class="setting-row">
+    <label>Error text</label>
+    <input type="text" id="error-text" placeholder="Error" style="padding-right:12px;" />
+    <div class="keybind-hint">Shown before error messages</div>
+  </div>
+  <div class="setting-row">
+    <div class="switch-row">
+      <div>
+        <label style="margin-bottom:2px;">Auto bookwork checks</label>
+        <div class="keybind-hint" style="margin-top:0;">Automatically answer bookwork checks from your saved history</div>
+      </div>
+      <button class="pp-switch on" id="bookwork-toggle" role="switch" aria-checked="true"><span class="pp-knob"></span></button>
+    </div>
+  </div>
+  <div class="setting-row">
+    <div class="switch-row">
+      <div>
+        <label style="margin-bottom:2px;">Stronger model for graphs</label>
+        <div class="keybind-hint" style="margin-top:0;">Questions with a graph or picture make Haiku think harder (or use Gemini Flash instead of Flash-Lite). More accurate at reading graphs; slightly slower.</div>
+      </div>
+      <button class="pp-switch on" id="graph-toggle" role="switch" aria-checked="true"><span class="pp-knob"></span></button>
+    </div>
+  </div>
+  <div class="setting-row">
+    <label>Explanation style</label>
+    <select id="explain-style">
+      <option value="normal">Normal English</option>
+      <option value="british">British slang</option>
+      <option value="pirate">Pirate</option>
+      <option value="shakespeare">Shakespearean</option>
+    </select>
+  </div>
+  <div class="setting-row">
+    <label>Toggle panel keybind</label>
+    <input class="keybind-input" id="keybind" readonly placeholder="Click and press keys..." />
+    <div class="keybind-hint">Click the box and press your desired key combination</div>
+  </div>
+  <div class="setting-row">
+    <label>Minimum time per question <span id="min-time-value" style="color:#9d8cff;font-weight:600;">0.0s</span></label>
+    <div class="slider-wrap">
+      <input type="range" id="min-question-time" min="0" max="60" step="0.5" value="0" />
+      <div class="slider-tick" style="left:calc(7px + (100% - 14px) * 0.25);" title="Recommended: 15s"></div>
+    </div>
+    <div class="keybind-hint">Auto-fill waits at least this long on each question before submitting (up to 1 minute). Doesn't affect the 100 Club. Snaps to 15s (recommended) when close.</div>
+  </div>
+  <button id="savesettings">Save Settings</button>
+  <div class="settings-status" id="settings-status"></div>
+</div>
+
+<div class="panel" id="tab-dev">
+  <div id="dev-locked">
+    <div class="api-label">Developer Password</div>
+    <div id="dev-password-wrap" class="input-wrap">
+      <input type="password" id="dev-password" placeholder="Enter password..." />
+    </div>
+    <button id="dev-unlock" style="width:100%;background:linear-gradient(135deg,#7c6af7,#5b4de0);color:white;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(124,106,247,0.35),inset 0 1px 0 rgba(255,255,255,0.2);">Unlock</button>
+    <div class="dev-error" id="dev-error"></div>
+  </div>
+  <div id="dev-unlocked" style="display:none;">
+    <div class="api-label" style="margin-bottom:12px;">Developer Info</div>
+    <div class="dev-info-row"><span class="dev-info-label">Model (last question)</span><span class="dev-info-value" id="dev-model-used">—</span></div>
+    <div class="dev-info-row"><span class="dev-info-label">Image detected</span><span class="dev-info-value" id="dev-image-detected">—</span></div>
+    <div class="dev-info-row"><span class="dev-info-label">Bookwork code</span><span class="dev-info-value" id="dev-bookwork">—</span></div>
+    <div class="api-label" style="margin:16px 0 8px;">Fill Diagnostic</div>
+    <div id="dev-diag" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;font-size:11px;color:rgba(232,232,240,0.7);white-space:pre-wrap;word-break:break-all;max-height:200px;overflow-y:auto;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">No data yet</div>
+    <button id="dev-refresh" style="width:100%;margin-top:8px;background:rgba(255,255,255,0.06);color:rgba(232,232,240,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px;font-size:11px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);">↻ Refresh</button>
+  </div>
+</div>
+
+<div class="footer">
+  <a href="https://console.groq.com" target="_blank">Groq (free)</a>
+  <a href="https://platform.claude.com" target="_blank">Anthropic</a>
+  <a href="https://aistudio.google.com/apikey" target="_blank">Gemini (free)</a>
+  <a href="https://openrouter.ai/keys" target="_blank">OpenRouter (free)</a>
+</div>
+
+<div class="disclaimer-box">
+  <b>Disclaimer.</b> Provided as-is for personal use. The user is solely responsible for the use of this extension. Using AI to complete assigned homework may violate your school's academic integrity policy and Sparx Learning's Terms of Service. The developer is not liable for any consequences, including account suspension, disciplinary action, or grade penalties. Not affiliated with Sparx Learning Ltd.
+</div>
+
+<script src="models.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

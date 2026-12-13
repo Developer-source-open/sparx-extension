@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solver for Sparx — Upgrade plan</title>
+<link rel="icon" href="icon48.png">
+<link rel="stylesheet" href="welcome.css">
+<style>
+  .up-wrap { max-width: 480px; margin: 0 auto; padding: 72px 16px 48px; }
+  .up-wrap h1 { font-size: 28px; letter-spacing: -0.6px; margin-bottom: 6px; }
+  .up-wrap .card-sub { margin-bottom: 18px; }
+  .opts { display: grid; gap: 8px; margin-bottom: 16px; }
+  .opt { text-align: left; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+  .opt b { display: block; font-size: 15px; }
+  .opt span { font-size: 13px; color: var(--muted); }
+  .opt.on { border-color: rgba(157,140,255,0.7); background: rgba(124,106,247,0.18); }
+  .quote { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 14px 16px; font-size: 14px; color: var(--muted); margin-bottom: 16px; min-height: 48px; }
+  .quote b { color: var(--ink); font-size: 18px; }
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .actions .btn { width: auto; padding: 12px 22px; }
+  .back-link { font-size: 13px; color: var(--faint); text-decoration: underline; }
+  .msg { margin-top: 14px; font-size: 14px; color: var(--muted); text-align: center; min-height: 20px; }
+  .msg.bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main class="up-wrap">
+  <div class="card">
+    <div id="loading" class="card-sub">Loading your plan…</div>
+
+    <div id="none" hidden>
+      <h1 id="none-title">Nothing to upgrade</h1>
+      <p class="card-sub" id="none-text"></p>
+      <button class="btn ghost" data-close>Close this page</button>
+    </div>
+
+    <div id="ask" hidden>
+      <span class="card-tag pro" id="plan-name"></span>
+      <h1>Upgrade your plan</h1>
+      <p class="card-sub">You only pay the difference for the time left in this period. Your renewal date stays the same.</p>
+      <div class="opts" id="opts"></div>
+      <div class="quote" id="quote">Pick a plan to see the price.</div>
+      <div class="actions">
+        <button class="back-link" data-close>Not now</button>
+        <button class="btn" id="do-upgrade" disabled>Upgrade</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div id="trial" hidden>
+      <span class="card-tag pro">Free trial</span>
+      <h1>Start your plan now</h1>
+      <p class="card-sub">End your free trial early and get the full limits straight away: 250 questions a week<span id="trial-graphs"></span>.</p>
+      <div class="quote" id="trial-quote">Working out the price…</div>
+      <div class="actions">
+        <button class="back-link" data-close>Not now</button>
+        <button class="btn" id="do-start" disabled>Start my plan</button>
+      </div>
+      <div class="msg" id="trial-msg"></div>
+    </div>
+
+    <div id="done" hidden>
+      <h1>Upgraded</h1>
+      <p class="card-sub" id="done-text"></p>
+      <button class="btn" data-close>Done</button>
+    </div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="upgrade.js"></script>
+</body>
+</html>

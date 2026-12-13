@@ -1,0 +1,14 @@
+/* Sparx Reader panel (reader.js). The slide-out panel, S tab and shared parts
+   come from panel.css; these are the parts only the Reader panel has. */
+#sparx-solver-box .srp-status { font-size: 13px; line-height: 1.5; color: #e8e8f0; }
+#sparx-solver-box .srp-timer { margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; color: #e0a458; }
+#sparx-solver-box .srp-timer:empty { display: none; }
+#sparx-solver-box .srp-timer.srp-ready { color: #4caf7a; }
+#sparx-solver-box .srp-ok b { color: #4caf7a; }
+#sparx-solver-box .srp-warn { color: #e0a458; }
+#sparx-solver-box .srp-busy { color: #7c6af7; }
+#sparx-solver-box .srp-src { display: block; margin-top: 2px; font-size: 11px; color: #888; }
+#sparx-solver-box .srp-options { border-bottom: 0; border-top: 1px solid #1a1a24; }
+#sparx-solver-box .srp-opt { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #aaa; cursor: pointer; }
+#sparx-solver-box .srp-opt input { margin: 0; accent-color: #7c6af7; }
+#sparx-solver-box #srp-scan { margin-top: 14px; }

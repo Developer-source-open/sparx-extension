@@ -1,0 +1,101 @@
+{
+  "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "patch.js"
+      ],
+      "matches": [
+        "https://*.sparxmaths.uk/*",
+        "https://*.sparxmaths.com/*",
+        "https://*.sparx-learning.com/*",
+        "https://sparx-learning.com/*"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "css": [
+        "panel.css",
+        "katex.min.css",
+        "reader.css"
+      ],
+      "js": [
+        "html2canvas.min.js",
+        "marked.min.js",
+        "katex.min.js",
+        "katex-autorender.min.js",
+        "tesseract/tesseract.min.js",
+        "models.js",
+        "config.js",
+        "auth.js",
+        "ai.js",
+        "stats.js",
+        "content.js",
+        "reader.js",
+        "science.js"
+      ],
+      "matches": [
+        "https://*.sparxmaths.uk/*",
+        "https://*.sparxmaths.com/*",
+        "https://*.sparx-learning.com/*",
+        "https://sparx-learning.com/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src https://generativelanguage.googleapis.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://csicmaucmmrwztrlcvvb.supabase.co https://sparx-solver-pro.sparxanalytics.workers.dev https://sparx-solver-stats.sparxanalytics.workers.dev https://*.sparxmaths.uk https://*.sparxmaths.com https://*.sparx-learning.com https://sparx-learning.com"
+  },
+  "description": "Reads and solves Sparx Maths, Sparx Reader and Sparx Science questions using AI",
+  "host_permissions": [
+    "https://*.sparxmaths.uk/*",
+    "https://*.sparxmaths.com/*",
+    "https://*.sparx-learning.com/*",
+    "https://sparx-learning.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "manifest_version": 3,
+  "name": "Solver for Sparx",
+  "permissions": [
+    "storage"
+  ],
+  "version": "2.0.8",
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://*.sparxmaths.uk/*",
+        "https://*.sparxmaths.com/*",
+        "https://*.sparx-learning.com/*",
+        "https://sparx-learning.com/*"
+      ],
+      "resources": [
+        "tesseract/worker.min.js",
+        "tesseract/tesseract-core-simd.wasm.js",
+        "tesseract/tesseract-core-simd.wasm",
+        "tesseract/eng.traineddata.gz",
+        "popup.html",
+        "popup.js",
+        "panel-ad.html"
+      ]
+    }
+  ]
+}
