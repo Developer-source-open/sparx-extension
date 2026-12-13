@@ -10,12 +10,19 @@ A Chrome extension (Manifest V3) that reads Sparx Maths, Sparx Reader and Sparx 
 - Works with free API keys. No paid plan is needed.
 - Keeps your API key in Chrome local storage.
 
+## Solver options
+
+Open the solver panel to change these options. They are saved in Chrome.
+
+- **Fallback** (on by default): if the model fails during Auto-fill, the extension starts Auto-fill again, up to 3 times. It does not start again if you press Stop. It does not retry a missing or invalid API key. Each retry sends the question and images to the model again.
+- **Max out SRP** (Sparx Reader only, off by default): starts Auto-fill when a reading section or question appears and skips the extension's reading-time wait. Sparx can still apply its own reading check. If Sparx says you read too fast, read for longer.
+
 ## Install
 
 1. Download or clone this repo.
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select this folder.
+4. Click **Load unpacked** and select this folder. A ready-to-load zip is in `dist/`.
 5. Open the extension, pick a provider, and paste an API key.
 
 ## Free API keys
