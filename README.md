@@ -36,9 +36,8 @@ Open the solver panel to change these options. They are saved in Chrome.
 
 OpenRouter models in the extension:
 
-- Nemotron Super VL (free, reads images)
+- Nemotron 3.5 Super VL (free, best, fast, reads images)
 - Gemma 4 31B (free, reads images)
-- Muse Ember 1.1 (free, fast, reads images)
 
 Free models have daily limits. OpenRouter gives 50 free requests a day, or 1,000 if you have bought $10 or more in total. A negative balance blocks free models.
 
